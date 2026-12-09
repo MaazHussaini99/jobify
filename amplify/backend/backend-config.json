@@ -61,25 +61,29 @@
     }
   },
   "function": {
-    "resumeParser": {
-      "build": true,
-      "providerPlugin": "awscloudformation",
-      "service": "Lambda"
-    },
     "adminUserManager": {
       "build": true,
       "dependsOn": [
         {
-          "attributes": ["UserPoolId"],
+          "attributes": [
+            "UserPoolId"
+          ],
           "category": "auth",
           "resourceName": "jobify18018b92"
         },
         {
-          "attributes": ["GraphQLAPIIdOutput"],
+          "attributes": [
+            "GraphQLAPIIdOutput"
+          ],
           "category": "api",
           "resourceName": "jobify"
         }
       ],
+      "providerPlugin": "awscloudformation",
+      "service": "Lambda"
+    },
+    "resumeParser": {
+      "build": true,
       "providerPlugin": "awscloudformation",
       "service": "Lambda"
     }
@@ -92,6 +96,38 @@
     }
   },
   "parameters": {
+    "AMPLIFY_function_adminUserManager_deploymentBucketName": {
+      "usedBy": [
+        {
+          "category": "function",
+          "resourceName": "adminUserManager"
+        }
+      ]
+    },
+    "AMPLIFY_function_adminUserManager_s3Key": {
+      "usedBy": [
+        {
+          "category": "function",
+          "resourceName": "adminUserManager"
+        }
+      ]
+    },
+    "AMPLIFY_function_resumeParser_deploymentBucketName": {
+      "usedBy": [
+        {
+          "category": "function",
+          "resourceName": "resumeParser"
+        }
+      ]
+    },
+    "AMPLIFY_function_resumeParser_s3Key": {
+      "usedBy": [
+        {
+          "category": "function",
+          "resourceName": "resumeParser"
+        }
+      ]
+    },
     "AMPLIFY_hosting_amplifyhosting_appId": {
       "usedBy": [
         {

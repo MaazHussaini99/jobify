@@ -28,7 +28,52 @@
         }
       },
       "function": {
-        "resumeParser": {}
+        "resumeParser": {},
+        "adminUserManager": {},
+        "jobify18018b92": {},
+        "jobify": {}
+      }
+    }
+  },
+  "staging": {
+    "awscloudformation": {
+      "AuthRoleName": "amplify-jobify-staging-a823b-authRole",
+      "UnauthRoleArn": "arn:aws:iam::532874607103:role/amplify-jobify-staging-a823b-unauthRole",
+      "AuthRoleArn": "arn:aws:iam::532874607103:role/amplify-jobify-staging-a823b-authRole",
+      "Region": "us-east-2",
+      "DeploymentBucketName": "amplify-jobify-staging-a823b-deployment",
+      "UnauthRoleName": "amplify-jobify-staging-a823b-unauthRole",
+      "StackName": "amplify-jobify-staging-a823b",
+      "StackId": "arn:aws:cloudformation:us-east-2:532874607103:stack/amplify-jobify-staging-a823b/623e6cd0-f408-11f1-9f7c-06ffec011bbf",
+      "AmplifyAppId": "deya3bhyyoz7n"
+    },
+    "categories": {
+      "auth": {
+        "jobify18018b92": {}
+      },
+      "function": {
+        "resumeParser": {
+          "deploymentBucketName": "amplify-jobify-staging-a823b-deployment",
+          "s3Key": "amplify-builds/resumeParser-6e6d4e2b564e44593861-build.zip"
+        },
+        "adminUserManager": {
+          "deploymentBucketName": "amplify-jobify-staging-a823b-deployment",
+          "s3Key": "amplify-builds/adminUserManager-34596f4c59507333502f-build.zip"
+        },
+        "jobify18018b92": {},
+        "jobify": {}
+      },
+      "hosting": {
+        "amplifyhosting": {
+          "appId": "deya3bhyyoz7n",
+          "type": "cicd"
+        }
+      },
+      "api": {
+        "jobify": {}
+      },
+      "storage": {
+        "jobify": {}
       }
     }
   }
