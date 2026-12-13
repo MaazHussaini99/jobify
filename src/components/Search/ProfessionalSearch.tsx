@@ -53,7 +53,7 @@ const ProfessionalSearch: React.FC = () => {
           limit: 20,
           nextToken: loadMore ? nextToken : null
         },
-        authMode: isAuthenticated ? 'userPool' : 'apiKey'
+        authMode: isAuthenticated ? 'userPool' : 'identityPool'
       });
 
       let fetchedProfs = response.data?.listUserProfiles?.items || [];

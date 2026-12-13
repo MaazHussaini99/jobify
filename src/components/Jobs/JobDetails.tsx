@@ -36,7 +36,7 @@ const JobDetails: React.FC = () => {
         const jobResponse: any = await client.graphql({
           query: getJobPosting,
           variables: { id },
-          authMode: isAuthenticated ? 'userPool' : 'apiKey'
+          authMode: isAuthenticated ? 'userPool' : 'identityPool'
         });
 
         const fetchedJob = jobResponse.data?.getJobPosting;

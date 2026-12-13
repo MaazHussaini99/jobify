@@ -57,7 +57,7 @@ const JobList: React.FC = () => {
           limit: 20,
           nextToken: loadMore ? nextToken : null
         },
-        authMode: isAuthenticated ? 'userPool' : 'apiKey'
+        authMode: isAuthenticated ? 'userPool' : 'identityPool'
       });
 
       const fetchedJobs = response.data?.listJobPostings?.items || [];

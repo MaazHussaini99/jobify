@@ -5,7 +5,7 @@
 type UserProfile @model @auth(rules: [
   { allow: owner },
   { allow: private, operations: [read] },
-  { allow: public, provider: apiKey, operations: [read] }
+  { allow: public, provider: iam, operations: [read] }
 ]) {
   id: ID!
   userId: String! @index(name: "byUserId")
@@ -136,7 +136,7 @@ enum AvailabilityStatus {
 type JobPosting @model @auth(rules: [
   { allow: owner },
   { allow: private, operations: [read] },
-  { allow: public, provider: apiKey, operations: [read] }
+  { allow: public, provider: iam, operations: [read] }
 ]) {
   id: ID!
   employerId: ID! @index(name: "byEmployer")
@@ -280,7 +280,7 @@ enum ApplicationStatus {
 type Review @model @auth(rules: [
   { allow: owner },
   { allow: private, operations: [read] },
-  { allow: public, provider: apiKey, operations: [read] }
+  { allow: public, provider: iam, operations: [read] }
 ]) {
   id: ID!
   reviewerId: ID! @index(name: "byReviewer")
