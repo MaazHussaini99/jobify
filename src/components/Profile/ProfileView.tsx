@@ -101,7 +101,7 @@ const ProfileView: React.FC = () => {
 
       try {
         setIsLoading(true);
-        const authMode = isAuthenticated ? 'userPool' : 'apiKey';
+        const authMode = isAuthenticated ? 'userPool' : 'identityPool';
         const [profileResponse, reviewsResponse]: any = await Promise.all([
           client.graphql({
             query: getUserProfile,
