@@ -63,9 +63,8 @@ const Hero: React.FC<HeroProps> = ({
             gap: '1rem',
             justifyContent: 'center'
           }}>
-            <Link
-              to={ctaLink}
-              style={{
+            {(() => {
+              const ctaStyle: React.CSSProperties = {
                 display: 'inline-flex',
                 alignItems: 'center',
                 justifyContent: 'center',
@@ -78,25 +77,38 @@ const Hero: React.FC<HeroProps> = ({
                 textDecoration: 'none',
                 transition: 'background-color 0.2s',
                 boxShadow: '0 10px 15px -3px rgba(0, 0, 0, 0.1)'
-              }}
-              onMouseOver={() => setCtaHovered(true)}
-              onMouseOut={() => setCtaHovered(false)}
-            >
-              {ctaText}
-              <svg
-                style={{ marginLeft: '0.5rem', width: '20px', height: '20px' }}
-                fill="none"
-                stroke="currentColor"
-                viewBox="0 0 24 24"
-              >
-                <path
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  strokeWidth={2}
-                  d="M13 7l5 5m0 0l-5 5m5-5H6"
-                />
-              </svg>
-            </Link>
+              };
+              const content = (
+                <>
+                  {ctaText}
+                  <svg
+                    style={{ marginLeft: '0.5rem', width: '20px', height: '20px' }}
+                    fill="none"
+                    stroke="currentColor"
+                    viewBox="0 0 24 24"
+                    aria-hidden="true"
+                  >
+                    <path
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      strokeWidth={2}
+                      d="M13 7l5 5m0 0l-5 5m5-5H6"
+                    />
+                  </svg>
+                </>
+              );
+              const hover = {
+                onMouseOver: () => setCtaHovered(true),
+                onMouseOut: () => setCtaHovered(false),
+              };
+              // tel:, mailto: and external URLs need a real anchor; the router
+              // Link only handles in-app paths (QA D05: "Call Us" did nothing).
+              return /^(tel:|mailto:|https?:)/.test(ctaLink) ? (
+                <a href={ctaLink} style={ctaStyle} {...hover}>{content}</a>
+              ) : (
+                <Link to={ctaLink} style={ctaStyle} {...hover}>{content}</Link>
+              );
+            })()}
             {showLearnMore && (
               <Link
                 to="/about"

@@ -16,7 +16,7 @@ const services = [
   {
     title: 'Technology Solutions',
     description:
-      'From AI audits to custom solutions driving your companies success',
+      "From AI audits to custom solutions driving your company's success.",
     icon: '💻',
     href: '/technology',
     color: 'blue' as const,
@@ -42,7 +42,7 @@ const services = [
 const industries = [
   { name: 'Data Center', description: 'Infrastructure and operational excellence' },
   { name: 'Oil & Gas', description: 'Energy sector compliance and safety' },
-  { name: 'Semi Conductor', description: 'Advanced manufacturing solutions' },
+  { name: 'Semiconductor', description: 'Advanced manufacturing solutions' },
   { name: 'Renewable Energy', description: 'Sustainable energy solutions' },
 ];
 
