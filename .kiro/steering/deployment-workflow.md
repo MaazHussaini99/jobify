@@ -60,7 +60,8 @@ Rules:
 ## AWS access
 
 - Use `--profile nextonnect-amplify --region us-east-2` for AWS CLI calls.
-- The `amplify-dev` IAM user has `AdministratorAccess-Amplify` plus an inline policy for `cognito-identity:ListTagsForResource` and `UntagResource`. It cannot read AppSync, Lambda, IAM, or Route 53 directly; those work only through CloudFormation. Domain changes must be done by an admin in the console.
+- CI builds run as the Amplify service role `jobify-amplify`, not as `amplify-dev`. A backend change that passed a local push can still fail in CI if the role lacks a permission, so watch the first CI build after any backend change. Both the role and the user carry the inline policy `AmplifyCognitoIdentityTagging` (`cognito-identity:ListTagsForResource`, `UntagResource`), which CloudFormation needs to update the identity pool.
+- The `amplify-dev` IAM user has `AdministratorAccess-Amplify` plus that inline policy. It cannot read AppSync, Lambda, IAM, or Route 53 directly; those work only through CloudFormation. Domain changes must be done by an admin in the console.
 - Ask before deleting AWS resources or changing anything that affects production (domain association, `main` branch settings, `dev` backend).
 
 ## Known gaps
