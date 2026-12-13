@@ -4,6 +4,7 @@ import {
   signIn,
   signOut,
   confirmSignUp,
+  resendSignUpCode,
   resetPassword,
   confirmResetPassword,
   confirmSignIn,
@@ -14,6 +15,7 @@ import { generateClient } from 'aws-amplify/api';
 import { UserProfile, UserType } from '../types';
 import { getUserProfileByUserId } from '../graphql/queries';
 import { createUserProfile } from '../graphql/mutations';
+import { AuthAction, isUserNotFoundError, toFriendlyAuthError } from '../utils/authErrors';
 
 const client = generateClient();
 
@@ -21,12 +23,16 @@ interface AuthContextType {
   user: any | null;
   profile: UserProfile | null;
   isAuthenticated: boolean;
+  /** True only while the initial session check runs on page load. */
   isLoading: boolean;
+  /** True while an auth request (sign in, sign up, reset, ...) is in flight. */
+  isSubmitting: boolean;
   error: string | null;
   newPasswordRequired: boolean;
   pendingUser: { email: string } | null;
   signUpUser: (email: string, password: string, firstName: string, lastName: string, userType: UserType) => Promise<void>;
   confirmSignUpUser: (email: string, code: string) => Promise<void>;
+  resendSignUpCodeUser: (email: string) => Promise<void>;
   signInUser: (email: string, password: string) => Promise<{ challengeName?: string }>;
   completeNewPassword: (newPassword: string) => Promise<void>;
   signOutUser: () => Promise<void>;
@@ -47,6 +53,7 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
   const [profile, setProfile] = useState<UserProfile | null>(null);
   const [isAuthenticated, setIsAuthenticated] = useState(false);
   const [isLoading, setIsLoading] = useState(true);
+  const [isSubmitting, setIsSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [newPasswordRequired, setNewPasswordRequired] = useState(false);
   const [pendingUser, setPendingUser] = useState<{ email: string } | null>(null);
@@ -69,7 +76,6 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
 
   const checkAuthState = useCallback(async () => {
     try {
-      setIsLoading(true);
       const currentUser = await getCurrentUser();
       const session = await fetchAuthSession();
 
@@ -82,26 +88,37 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
       setUser(null);
       setProfile(null);
       setIsAuthenticated(false);
-    } finally {
-      setIsLoading(false);
     }
   }, [fetchUserProfile]);
 
   useEffect(() => {
-    checkAuthState();
+    checkAuthState().finally(() => setIsLoading(false));
   }, [checkAuthState]);
 
-  const signUpUser = async (
+  // Runs an auth request with shared submitting/error handling. Raw provider
+  // errors are logged by name only and replaced with a fixed message.
+  const runAuthAction = async <T,>(action: AuthAction, fn: () => Promise<T>): Promise<T> => {
+    setError(null);
+    setIsSubmitting(true);
+    try {
+      return await fn();
+    } catch (err: any) {
+      console.error(`Auth ${action} failed:`, err?.name || 'UnknownError');
+      setError(toFriendlyAuthError(err, action));
+      throw err;
+    } finally {
+      setIsSubmitting(false);
+    }
+  };
+
+  const signUpUser = (
     email: string,
     password: string,
     firstName: string,
     lastName: string,
     userType: UserType
-  ) => {
-    try {
-      setError(null);
-      setIsLoading(true);
-
+  ) =>
+    runAuthAction('signUp', async () => {
       const { userId } = await signUp({
         username: email,
         password,
@@ -122,38 +139,30 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
         lastName,
         userType
       }));
-    } catch (err: any) {
-      setError(err.message || 'Sign up failed');
-      throw err;
-    } finally {
-      setIsLoading(false);
-    }
-  };
+    });
 
-  const confirmSignUpUser = async (email: string, code: string) => {
-    try {
-      setError(null);
-      setIsLoading(true);
-
+  const confirmSignUpUser = (email: string, code: string) =>
+    runAuthAction('confirmSignUp', async () => {
       await confirmSignUp({
         username: email,
         confirmationCode: code
       });
-
       // Profile will be created after sign-in when user is authenticated
-    } catch (err: any) {
-      setError(err.message || 'Confirmation failed');
-      throw err;
-    } finally {
-      setIsLoading(false);
-    }
-  };
+    });
 
-  const signInUser = async (email: string, password: string): Promise<{ challengeName?: string }> => {
-    try {
-      setError(null);
-      setIsLoading(true);
+  const resendSignUpCodeUser = (email: string) =>
+    runAuthAction('resendCode', async () => {
+      try {
+        await resendSignUpCode({ username: email });
+      } catch (err) {
+        // Same response whether or not the account exists.
+        if (isUserNotFoundError(err)) return;
+        throw err;
+      }
+    });
 
+  const signInUser = (email: string, password: string): Promise<{ challengeName?: string }> =>
+    runAuthAction('signIn', async () => {
       const result = await signIn({
         username: email,
         password
@@ -198,19 +207,10 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
       }
 
       return {};
-    } catch (err: any) {
-      setError(err.message || 'Sign in failed');
-      throw err;
-    } finally {
-      setIsLoading(false);
-    }
-  };
+    });
 
-  const completeNewPassword = async (newPassword: string) => {
-    try {
-      setError(null);
-      setIsLoading(true);
-
+  const completeNewPassword = (newPassword: string) =>
+    runAuthAction('newPassword', async () => {
       const result = await confirmSignIn({
         challengeResponse: newPassword
       });
@@ -220,62 +220,35 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
         setPendingUser(null);
         await checkAuthState();
       }
-    } catch (err: any) {
-      setError(err.message || 'Failed to set new password');
-      throw err;
-    } finally {
-      setIsLoading(false);
-    }
-  };
+    });
 
-  const signOutUser = async () => {
-    try {
-      setError(null);
-      setIsLoading(true);
-
+  const signOutUser = () =>
+    runAuthAction('signOut', async () => {
       await signOut();
       setUser(null);
       setProfile(null);
       setIsAuthenticated(false);
-    } catch (err: any) {
-      setError(err.message || 'Sign out failed');
-      throw err;
-    } finally {
-      setIsLoading(false);
-    }
-  };
+    });
 
-  const resetPasswordUser = async (email: string) => {
-    try {
-      setError(null);
-      setIsLoading(true);
+  const resetPasswordUser = (email: string) =>
+    runAuthAction('resetPassword', async () => {
+      try {
+        await resetPassword({ username: email });
+      } catch (err) {
+        // Same response whether or not the account exists.
+        if (isUserNotFoundError(err)) return;
+        throw err;
+      }
+    });
 
-      await resetPassword({ username: email });
-    } catch (err: any) {
-      setError(err.message || 'Password reset failed');
-      throw err;
-    } finally {
-      setIsLoading(false);
-    }
-  };
-
-  const confirmResetPasswordUser = async (email: string, code: string, newPassword: string) => {
-    try {
-      setError(null);
-      setIsLoading(true);
-
+  const confirmResetPasswordUser = (email: string, code: string, newPassword: string) =>
+    runAuthAction('confirmResetPassword', async () => {
       await confirmResetPassword({
         username: email,
         confirmationCode: code,
         newPassword
       });
-    } catch (err: any) {
-      setError(err.message || 'Password reset confirmation failed');
-      throw err;
-    } finally {
-      setIsLoading(false);
-    }
-  };
+    });
 
   const refreshProfile = async () => {
     if (user?.userId) {
@@ -283,20 +256,22 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
     }
   };
 
-  const clearError = () => {
+  const clearError = useCallback(() => {
     setError(null);
-  };
+  }, []);
 
   const value = {
     user,
     profile,
     isAuthenticated,
     isLoading,
+    isSubmitting,
     error,
     newPasswordRequired,
     pendingUser,
     signUpUser,
     confirmSignUpUser,
+    resendSignUpCodeUser,
     signInUser,
     completeNewPassword,
     signOutUser,

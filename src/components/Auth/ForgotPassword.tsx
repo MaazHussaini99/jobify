@@ -1,11 +1,16 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../../contexts/AuthContext';
 import './Auth.css';
 
 const ForgotPassword: React.FC = () => {
   const navigate = useNavigate();
-  const { resetPasswordUser, error, isLoading, clearError } = useAuth();
+  const { resetPasswordUser, error, isSubmitting: isLoading, clearError } = useAuth();
+
+  // Errors from a previous screen or attempt must not carry over.
+  useEffect(() => {
+    clearError();
+  }, [clearError]);
 
   const [email, setEmail] = useState('');
   const [formError, setFormError] = useState('');
@@ -19,6 +24,7 @@ const ForgotPassword: React.FC = () => {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    clearError();
 
     if (!email.trim()) {
       setFormError('Email is required');
@@ -39,7 +45,7 @@ const ForgotPassword: React.FC = () => {
         <div className="auth-card">
           <div className="auth-header">
             <h1>Check Your Email</h1>
-            <p>We sent a password reset code to <strong>{email}</strong></p>
+            <p>If an account exists for <strong>{email}</strong>, we've sent a password reset code to it.</p>
           </div>
           <button
             className="auth-button"
