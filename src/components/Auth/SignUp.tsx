@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../../contexts/AuthContext';
 import { UserType } from '../../types';
@@ -6,7 +6,12 @@ import './Auth.css';
 
 const SignUp: React.FC = () => {
   const navigate = useNavigate();
-  const { signUpUser, error, isLoading, clearError } = useAuth();
+  const { signUpUser, error, isSubmitting: isLoading, clearError } = useAuth();
+
+  // Errors from a previous screen or attempt must not carry over.
+  useEffect(() => {
+    clearError();
+  }, [clearError]);
 
   const [formData, setFormData] = useState({
     email: '',
@@ -62,6 +67,7 @@ const SignUp: React.FC = () => {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    clearError();
 
     if (!validateForm()) return;
 

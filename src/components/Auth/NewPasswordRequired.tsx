@@ -1,11 +1,16 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../../contexts/AuthContext';
 import './Auth.css';
 
 const NewPasswordRequired: React.FC = () => {
   const navigate = useNavigate();
-  const { completeNewPassword, error, isLoading, clearError, pendingUser } = useAuth();
+  const { completeNewPassword, error, isSubmitting: isLoading, clearError, pendingUser } = useAuth();
+
+  // Errors from a previous screen or attempt must not carry over.
+  useEffect(() => {
+    clearError();
+  }, [clearError]);
 
   const [formData, setFormData] = useState({
     newPassword: '',
@@ -43,6 +48,7 @@ const NewPasswordRequired: React.FC = () => {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    clearError();
 
     if (!validateForm()) return;
 
