@@ -45,6 +45,12 @@ Rules:
 - After `amplify push` or `amplify pull`, delete any generated `src/graphql/queries.js`, `mutations.js`, `subscriptions.js`. The app uses hand-written `.ts` files, and CRA resolves `.js` first, which silently replaces them. Revert `src/graphql/schema.json` unless the schema changed.
 - Do not commit CLI-only reformatting of `*-cloudformation-template.json` (Description rewrites, whitespace).
 - `src/aws-exports.js` and `src/amplifyconfiguration.json` are git-ignored and point at whichever env is checked out locally.
+- Do not run a local `amplify push` while an Amplify CI build for the same env is running; both update the same stack and the second fails. Check `aws amplify list-jobs ... --branch-name staging` first.
+- A local push may end with an empty `🛑` error after "Generated GraphQL operations". That is the Amplify Studio UI sync, which `amplify-dev` cannot call. The deploy has already finished; confirm the stack is `UPDATE_COMPLETE`, then run `amplify env checkout staging` to regenerate the frontend config.
+- Change API auth modes with `amplify update api --headless` (JSON on stdin), not by hand-editing `cli-inputs.json`; hand edits leave `amplify-meta.json` stale.
+- A function added by hand (folder + `backend-config.json` entry) is ignored until `amplify env checkout <env>` rebuilds `amplify-meta.json`. Run that, check `amplify status` shows `Create`, then push.
+- New Lambdas use `nodejs22.x`. `resumeParser` and `adminUserManager` are still on the deprecated `nodejs18.x` and should be upgraded.
+- Public (signed-out) reads use the identity pool guest role (`authMode: 'identityPool'`, schema `provider: iam`). There is no API key; do not add one back.
 
 ## Lambda dependencies
 
@@ -59,6 +65,7 @@ Rules:
 
 ## Known gaps
 
-- Bedrock (resume parsing) is not set up for staging. Account `532874607103` needs Claude 3 Haiku model access in `us-east-1`, then an IAM policy on the staging `resumeParser` role. Resume uploads will not parse on staging until then.
+- Bedrock (resume parsing) is not working on staging. The `resumeParser` role already allows `bedrock:InvokeModel`; account `532874607103` still needs Claude 3 Haiku model access in `us-east-1`. Production uses access keys from another account (`641590872471`) stored as function parameters; those keys were exposed and must be rotated.
+- Contact form email (`contactFormHandler`) needs the `nextonnect.com` domain verified in SES `us-east-2`. Until then sends fail and the form shows an error with the email address. While SES is in sandbox, only verified addresses can receive; `admin@nextonnect.com` qualifies once the domain is verified.
 - Staging tables start empty; seed data before testing listing pages.
 - The defect backlog and priorities are in `docs/QA_REMEDIATION_PLAN.md`.
