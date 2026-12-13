@@ -1,5 +1,6 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
+import { CONTACT, mailtoHref, telHref } from '../../../config/contact';
 
 const footerLinks = {
   services: [
@@ -99,11 +100,31 @@ const Footer: React.FC = () => {
           <div>
             <h3 style={{ fontSize: '1.125rem', fontWeight: 600, marginBottom: '1rem' }}>Contact</h3>
             <ul style={{ listStyle: 'none', padding: 0, margin: 0, fontSize: '0.875rem', color: '#9ca3af' }}>
-              <li style={{ marginBottom: '0.5rem' }}>Email: info@nextonnect.com</li>
-              <li style={{ marginBottom: '0.5rem' }}>Phone: 826-255-8238</li>
+              <li style={{ marginBottom: '0.5rem' }}>
+                Email:{' '}
+                <a
+                  href={mailtoHref}
+                  style={{ color: '#9ca3af', textDecoration: 'none', transition: 'color 0.2s' }}
+                  onMouseOver={(e) => e.currentTarget.style.color = '#f59e0b'}
+                  onMouseOut={(e) => e.currentTarget.style.color = '#9ca3af'}
+                >
+                  {CONTACT.email}
+                </a>
+              </li>
+              <li style={{ marginBottom: '0.5rem' }}>
+                Phone:{' '}
+                <a
+                  href={telHref}
+                  style={{ color: '#9ca3af', textDecoration: 'none', transition: 'color 0.2s' }}
+                  onMouseOver={(e) => e.currentTarget.style.color = '#f59e0b'}
+                  onMouseOut={(e) => e.currentTarget.style.color = '#9ca3af'}
+                >
+                  {CONTACT.phoneDisplay}
+                </a>
+              </li>
               <li style={{ marginTop: '1rem' }}>
                 <a
-                  href="https://linkedin.com"
+                  href={CONTACT.linkedInUrl}
                   target="_blank"
                   rel="noopener noreferrer"
                   style={{ color: '#9ca3af', textDecoration: 'none', transition: 'color 0.2s' }}

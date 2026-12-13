@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import Hero from '../../components/Nextonnect/ui/Hero';
 import PublicLayout from '../../components/Nextonnect/layout/PublicLayout';
+import { CONTACT, mailtoHref, telHref } from '../../config/contact';
 
 const inputStyle: React.CSSProperties = {
   width: '100%',
@@ -32,9 +33,41 @@ const ContactPage: React.FC = () => {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [submitted, setSubmitted] = useState(false);
   const [btnHovered, setBtnHovered] = useState(false);
+  const [errors, setErrors] = useState<Record<string, string>>({});
 
-  const handleSubmit = async (e: React.FormEvent) => {
+  const fieldStyle = (field: string): React.CSSProperties =>
+    errors[field] ? { ...inputStyle, borderColor: '#dc2626' } : inputStyle;
+
+  const errorText = (field: string) =>
+    errors[field] ? (
+      <p id={`${field}-error`} role="alert" style={{ color: '#dc2626', fontSize: '0.875rem', marginTop: '0.375rem' }}>
+        {errors[field]}
+      </p>
+    ) : null;
+
+  const validate = () => {
+    const next: Record<string, string> = {};
+    if (!formData.name.trim()) next.name = 'Please enter your full name.';
+    if (!formData.email.trim()) {
+      next.email = 'Please enter your email address.';
+    } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(formData.email.trim())) {
+      next.email = 'Please enter a valid email address.';
+    }
+    if (!formData.message.trim()) next.message = 'Please enter a message.';
+    return next;
+  };
+
+  const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
+    const nextErrors = validate();
+    setErrors(nextErrors);
+    const firstInvalid = (['name', 'email', 'message'] as const).find(f => nextErrors[f]);
+    if (firstInvalid) {
+      // Focus (and scroll to) the first problem instead of leaving the user guessing.
+      const el = e.currentTarget.elements.namedItem(firstInvalid) as HTMLElement | null;
+      el?.focus();
+      return;
+    }
     setIsSubmitting(true);
     await new Promise(resolve => setTimeout(resolve, 1000));
     setSubmitted(true);
@@ -42,10 +75,17 @@ const ContactPage: React.FC = () => {
   };
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>) => {
+    const { name, value } = e.target;
     setFormData(prev => ({
       ...prev,
-      [e.target.name]: e.target.value
+      [name]: value
     }));
+    if (errors[name]) {
+      setErrors(prev => {
+        const { [name]: _removed, ...rest } = prev;
+        return rest;
+      });
+    }
   };
 
   return (
@@ -55,7 +95,7 @@ const ContactPage: React.FC = () => {
         subtitle="Ready to transform your business? Get in touch with our team to discuss how we can help."
         showLearnMore={false}
         ctaText="Call Us"
-        ctaLink="tel:826-255-8238"
+        ctaLink={telHref}
       />
 
       <section style={{ padding: '5rem 0', backgroundColor: 'white' }}>
@@ -87,29 +127,37 @@ const ContactPage: React.FC = () => {
                   </p>
                 </div>
               ) : (
-                <form onSubmit={handleSubmit}>
+                <form onSubmit={handleSubmit} noValidate>
                   <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1.5rem', marginBottom: '1.5rem' }}>
                     <div>
-                      <label style={labelStyle}>Full Name *</label>
+                      <label htmlFor="contact-name" style={labelStyle}>Full Name *</label>
                       <input
+                        id="contact-name"
                         type="text"
                         name="name"
                         required
+                        aria-invalid={!!errors.name}
+                        aria-describedby={errors.name ? 'name-error' : undefined}
                         value={formData.name}
                         onChange={handleChange}
-                        style={inputStyle}
+                        style={fieldStyle('name')}
                       />
+                      {errorText('name')}
                     </div>
                     <div>
-                      <label style={labelStyle}>Email Address *</label>
+                      <label htmlFor="contact-email" style={labelStyle}>Email Address *</label>
                       <input
+                        id="contact-email"
                         type="email"
                         name="email"
                         required
+                        aria-invalid={!!errors.email}
+                        aria-describedby={errors.email ? 'email-error' : undefined}
                         value={formData.email}
                         onChange={handleChange}
-                        style={inputStyle}
+                        style={fieldStyle('email')}
                       />
+                      {errorText('email')}
                     </div>
                   </div>
                   <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1.5rem', marginBottom: '1.5rem' }}>
@@ -151,16 +199,20 @@ const ContactPage: React.FC = () => {
                     </select>
                   </div>
                   <div style={{ marginBottom: '1.5rem' }}>
-                    <label style={labelStyle}>Message *</label>
+                    <label htmlFor="contact-message" style={labelStyle}>Message *</label>
                     <textarea
+                      id="contact-message"
                       name="message"
                       required
                       rows={5}
+                      aria-invalid={!!errors.message}
+                      aria-describedby={errors.message ? 'message-error' : undefined}
                       value={formData.message}
                       onChange={handleChange}
-                      style={{ ...inputStyle, resize: 'vertical' }}
+                      style={{ ...fieldStyle('message'), resize: 'vertical' }}
                       placeholder="Tell us about your needs..."
                     />
+                    {errorText('message')}
                   </div>
                   <button
                     type="submit"
@@ -201,7 +253,8 @@ const ContactPage: React.FC = () => {
                       </svg>
                     ),
                     title: 'Email',
-                    value: 'info@nextonnect.com'
+                    value: CONTACT.email,
+                    href: mailtoHref
                   },
                   {
                     icon: (
@@ -210,7 +263,8 @@ const ContactPage: React.FC = () => {
                       </svg>
                     ),
                     title: 'Phone',
-                    value: '826-255-8238'
+                    value: CONTACT.phoneDisplay,
+                    href: telHref
                   },
                   {
                     icon: (
@@ -220,7 +274,8 @@ const ContactPage: React.FC = () => {
                       </svg>
                     ),
                     title: 'Location',
-                    value: 'United States'
+                    value: 'United States',
+                    href: undefined as string | undefined
                   },
                 ].map((item) => (
                   <div key={item.title} style={{ display: 'flex', alignItems: 'flex-start', gap: '1rem', marginBottom: '2rem' }}>
@@ -238,7 +293,13 @@ const ContactPage: React.FC = () => {
                     </div>
                     <div>
                       <h3 style={{ fontSize: '1.125rem', fontWeight: 600, color: '#111827' }}>{item.title}</h3>
-                      <p style={{ color: '#4b5563' }}>{item.value}</p>
+                      {item.href ? (
+                        <a href={item.href} style={{ color: '#1e40af', textDecoration: 'underline' }}>
+                          {item.value}
+                        </a>
+                      ) : (
+                        <p style={{ color: '#4b5563' }}>{item.value}</p>
+                      )}
                     </div>
                   </div>
                 ))}
