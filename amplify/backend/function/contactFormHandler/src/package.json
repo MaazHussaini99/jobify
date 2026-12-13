@@ -1,0 +1,9 @@
+{
+  "name": "contact-form-handler",
+  "version": "1.0.0",
+  "description": "Emails website contact form messages via Amazon SES",
+  "main": "index.js",
+  "license": "UNLICENSED",
+  "private": true,
+  "dependencies": {}
+}

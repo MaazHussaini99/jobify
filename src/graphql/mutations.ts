@@ -513,3 +513,13 @@ export const parseResume = /* GraphQL */ `
     }
   }
 `;
+
+// Contact form (public). Emails admin@nextonnect.com via the contactFormHandler Lambda.
+export const sendContactMessage = /* GraphQL */ `
+  mutation SendContactMessage($input: ContactMessageInput!) {
+    sendContactMessage(input: $input) {
+      success
+      message
+    }
+  }
+`;

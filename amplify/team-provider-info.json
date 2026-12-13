@@ -61,7 +61,11 @@
           "s3Key": "amplify-builds/adminUserManager-34596f4c59507333502f-build.zip"
         },
         "jobify18018b92": {},
-        "jobify": {}
+        "jobify": {},
+        "contactFormHandler": {
+          "deploymentBucketName": "amplify-jobify-staging-a823b-deployment",
+          "s3Key": "amplify-builds/contactFormHandler-44517754614673363544-build.zip"
+        }
       },
       "hosting": {
         "amplifyhosting": {

@@ -1,7 +1,12 @@
 import React, { useState } from 'react';
+import { generateClient } from 'aws-amplify/api';
 import Hero from '../../components/Nextonnect/ui/Hero';
 import PublicLayout from '../../components/Nextonnect/layout/PublicLayout';
 import { CONTACT, mailtoHref, telHref } from '../../config/contact';
+import { useAuth } from '../../contexts/AuthContext';
+import { sendContactMessage } from '../../graphql/mutations';
+
+const client = generateClient();
 
 const inputStyle: React.CSSProperties = {
   width: '100%',
@@ -21,6 +26,8 @@ const labelStyle: React.CSSProperties = {
   marginBottom: '0.5rem',
 };
 
+const SEND_FAILED = `We could not send your message right now. Please email us at ${CONTACT.email}.`;
+
 const ContactPage: React.FC = () => {
   const [formData, setFormData] = useState({
     name: '',
@@ -34,6 +41,8 @@ const ContactPage: React.FC = () => {
   const [submitted, setSubmitted] = useState(false);
   const [btnHovered, setBtnHovered] = useState(false);
   const [errors, setErrors] = useState<Record<string, string>>({});
+  const [sendError, setSendError] = useState('');
+  const { isAuthenticated } = useAuth();
 
   const fieldStyle = (field: string): React.CSSProperties =>
     errors[field] ? { ...inputStyle, borderColor: '#dc2626' } : inputStyle;
@@ -69,9 +78,26 @@ const ContactPage: React.FC = () => {
       return;
     }
     setIsSubmitting(true);
-    await new Promise(resolve => setTimeout(resolve, 1000));
-    setSubmitted(true);
-    setIsSubmitting(false);
+    setSendError('');
+    try {
+      const honeypot = (e.currentTarget.elements.namedItem('website') as HTMLInputElement | null)?.value || '';
+      const response: any = await client.graphql({
+        query: sendContactMessage,
+        variables: { input: { ...formData, website: honeypot } },
+        authMode: isAuthenticated ? 'userPool' : 'identityPool',
+      });
+      const result = response.data?.sendContactMessage;
+      if (result?.success) {
+        setSubmitted(true);
+      } else {
+        setSendError(result?.message || SEND_FAILED);
+      }
+    } catch (err) {
+      console.error('Contact form submit failed:', (err as any)?.name || err);
+      setSendError(SEND_FAILED);
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>) => {
@@ -128,6 +154,24 @@ const ContactPage: React.FC = () => {
                 </div>
               ) : (
                 <form onSubmit={handleSubmit} noValidate>
+                  {sendError && (
+                    <div role="alert" style={{
+                      backgroundColor: '#fee2e2',
+                      border: '1px solid #fca5a5',
+                      color: '#b91c1c',
+                      borderRadius: '8px',
+                      padding: '0.75rem 1rem',
+                      marginBottom: '1.5rem',
+                      fontSize: '0.9rem'
+                    }}>
+                      {sendError}
+                    </div>
+                  )}
+                  {/* Honeypot for bots: hidden from people and screen readers. */}
+                  <div aria-hidden="true" style={{ position: 'absolute', left: '-10000px', width: '1px', height: '1px', overflow: 'hidden' }}>
+                    <label htmlFor="contact-website">Website</label>
+                    <input id="contact-website" type="text" name="website" tabIndex={-1} autoComplete="off" defaultValue="" />
+                  </div>
                   <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1.5rem', marginBottom: '1.5rem' }}>
                     <div>
                       <label htmlFor="contact-name" style={labelStyle}>Full Name *</label>
