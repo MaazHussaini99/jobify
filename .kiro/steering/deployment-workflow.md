@@ -24,8 +24,8 @@ All fixes go to staging first. Production changes only by merging `staging` into
 
 1. Start from an up-to-date `staging`: `git checkout staging && git pull`.
 2. Create a branch: `fix/<short-name>` (or `feat/<short-name>`).
-3. Make the change. Run `CI=true npm run build` locally; it must pass with no new errors.
-4. Open a PR into `staging` (or merge into `staging` if the user asks for direct pushes). The push triggers the staging build.
+3. Make the change. Run `npx tsc --noEmit -p .` and `npm run build`; both must pass, and the build must not report warnings in files you changed. (`CI=true` fails on 15 existing lint warnings in untouched files, so do not use it as the gate. Amplify builds without it.)
+4. Open a PR into `staging`. If `gh` is not authenticated, push the fix branch and merge it into `staging` locally with `git merge --no-ff`, so each fix stays a separate, revertable merge. Pushing `staging` triggers the staging build.
 5. Watch the build: `aws amplify list-jobs --app-id deya3bhyyoz7n --branch-name staging --max-results 1 --profile nextonnect-amplify --region us-east-2`.
 6. Verify on https://stage.nextonnect.com against the relevant item in `docs/QA_REMEDIATION_PLAN.md`. Report what was checked and how.
 7. Only when the user confirms staging is good: open a PR from `staging` into `main` and merge. Then confirm the `main` build succeeded and nextonnect.com returns 200.
