@@ -79,6 +79,11 @@
       "providerPlugin": "awscloudformation",
       "service": "Lambda"
     },
+    "contactFormHandler": {
+      "build": true,
+      "providerPlugin": "awscloudformation",
+      "service": "Lambda"
+    },
     "resumeParser": {
       "build": true,
       "providerPlugin": "awscloudformation",
@@ -106,6 +111,22 @@
         {
           "category": "function",
           "resourceName": "adminUserManager"
+        }
+      ]
+    },
+    "AMPLIFY_function_contactFormHandler_deploymentBucketName": {
+      "usedBy": [
+        {
+          "category": "function",
+          "resourceName": "contactFormHandler"
+        }
+      ]
+    },
+    "AMPLIFY_function_contactFormHandler_s3Key": {
+      "usedBy": [
+        {
+          "category": "function",
+          "resourceName": "contactFormHandler"
         }
       ]
     },
