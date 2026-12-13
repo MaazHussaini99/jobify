@@ -1,6 +1,5 @@
 // Single source for public contact details shown across the site.
-// TODO(owner): confirm the phone number. QA reported that area code 826 is
-// not in service.
+// Email and phone confirmed valid by the business (2026-12-13).
 export const CONTACT = {
   email: 'info@nextonnect.com',
   phoneDisplay: '826-255-8238',

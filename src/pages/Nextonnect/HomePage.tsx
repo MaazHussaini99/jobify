@@ -27,7 +27,7 @@ const services = [
       'Navigate complex regulatory requirements with confidence. Our expert compliance solutions help you meet obligations while minimizing risk.',
     icon: '✓',
     href: '/compliance',
-    color: 'yellow' as const,
+    color: 'blue' as const,
   },
   {
     title: 'Training & Development',
@@ -35,7 +35,7 @@ const services = [
       'Invest in your workforce with professional training programs. Enhance skills, improve performance, and drive organizational success.',
     icon: '🎓',
     href: '/training',
-    color: 'yellow' as const,
+    color: 'blue' as const,
   },
 ];
 
